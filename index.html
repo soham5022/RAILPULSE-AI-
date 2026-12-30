@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Railpulse · Corridor simulator</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #edf0ed;
+        color: #152e2e;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        --teal: #086653;
+        --sun: #ffe285;
+      }
+      header,
+      nav,
+      .row,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header,
+      main,
+      footer {
+        max-width: 1250px;
+        margin: auto;
+        padding: 24px 4%;
+      }
+      header {
+        border-bottom: 1px solid #c9d4d2;
+      }
+      .brand {
+        font-weight: 850;
+        letter-spacing: -1px;
+        font-size: 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo {
+        background: #135a4e;
+        display: grid;
+        place-items: center;
+        height: 36px;
+        width: 36px;
+        transform: skew(-12deg);
+        border-radius: 8px;
+        color: var(--sun);
+      }
+      button,
+      .file,
+      input,
+      select {
+        font: inherit;
+      }
+      button,
+      .file,
+      select {
+        cursor: pointer;
+        border: 1px solid #b8c9c1;
+        border-radius: 10px;
+        color: inherit;
+        font-size: 13px;
+        padding: 10px 15px;
+        background: #fff;
+        font-weight: 650;
+      }
+      button:hover,
+      .file:hover {
+        border-color: #087254;
+        box-shadow: 0 2px 8px #17221d11;
+      }
+      button.dark {
+        background: var(--teal);
+        color: white;
+        border: 1px solid transparent;
+      }
+      button:focus-visible,
+      label:focus-within {
+        outline: 3px solid #d68c19;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(32px, 4vw, 52px);
+        letter-spacing: -0.05em;
+        line-height: 1.12;
+        margin: 8px 0 14px;
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.4px;
+      }
+      small,
+      .tag,
+      th {
+        font:
+          700 11px/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+      }
+      .tag {
+        border-radius: 30px;
+        background: #ffedbd;
+        color: #684911;
+        padding: 7px 12px;
+      }
+      p {
+        color: #536b68;
+      }
+      .hero {
+        margin: 10px 0 28px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2.1fr) minmax(260px, 1fr);
+        gap: 18px;
+      }
+      .panel {
+        background: white;
+        border: 1px solid #d9e2dd;
+        border-radius: 22px;
+        padding: 24px;
+        min-width: 0;
+      }
+      .map {
+        background: #0e3b38;
+        color: white;
+        overflow: hidden;
+        border: 0;
+        position: relative;
+      }
+      .map small {
+        color: #9bd7c7;
+      }
+      .map b {
+        font-size: 21px;
+      }
+      .map svg {
+        width: 100%;
+        display: block;
+        margin: 5px 0 16px;
+      }
+      .times {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .times b {
+        font-size: clamp(28px, 4vw, 42px);
+        letter-spacing: -1px;
+        line-height: 1.25;
+        display: block;
+      }
+      .rail {
+        border-top: 1px solid #ffffff38;
+        padding-top: 17px;
+      }
+      #play {
+        background: var(--sun);
+        color: #193c37;
+        border: 0;
+        min-width: 105px;
+      }
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--teal);
+        margin: 10px 0 14px;
+      }
+      .map input {
+        accent-color: var(--sun);
+        margin: 0;
+        min-width: 100px;
+        flex: 1;
+      }
+      output {
+        font-weight: 750;
+      }
+      .controls {
+        display: grid;
+        gap: 8px;
+      }
+      .controls h2 {
+        margin-bottom: 7px;
+      }
+      .hint {
+        background: #eff6f1;
+        padding: 14px;
+        border-radius: 12px;
+        color: #355c52;
+        font-size: 14px;
+      }
+      .table {
+        margin-top: 18px;
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        white-space: nowrap;
+        margin-top: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #dce5e0;
+      }
+      th {
+        color: #55716a;
+      }
+      tr.next {
+        background: #eef7e8;
+        color: #12513d;
+        font-weight: 700;
+      }
+      .muted {
+        color: #768986;
+      }
+      #alert {
+        margin-top: 14px;
+        color: #ffeca1;
+        font-size: 14px;
+      }
+      footer {
+        padding-top: 0;
+        color: #4b635f;
+        font-size: 13px;
+      }
+      #error {
+        color: #9b3c16;
+        margin: 10px 0;
+      }
+      .file input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+      details {
+        padding-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      pre {
+        overflow: auto;
+      }
+      #tick {
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        header,
+        main {
+          padding: 16px;
+        }
+        .panel {
+          padding: 17px;
+        }
+        .hero {
+          margin: 10px 0 18px;
+        }
+        nav {
+          gap: 6px;
+          width: 100%;
+        }
+        nav button,
+        nav .file {
+          padding: 9px 8px;
+          font-size: 12px;
+        }
+        th,
+        td {
+          padding: 10px 8px;
+        }
+        .map small {
+          font-size: 10px;
+        }
+        .map svg {
+          margin: 20px 0;
+        }
+        .table {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="logo">⇉</span>railpulse</div>
+      <nav>
+        <button id="sample">Reset demo</button
+        ><label class="file"
+          >Import run CSV<input id="upload" type="file" accept=".csv,text/csv" /></label
+        ><button id="export" class="dark">Export ETA ↓</button>
+      </nav>
+    </header>
+    <main>
+      <div class="hero row">
+        <div>
+          <small>TRANS-HARBOUR &nbsp; / &nbsp; SCENARIO 01</small>
+          <h1>Thane → Panvel</h1>
+          <p>Explore how delays move down a suburban corridor.</p>
+        </div>
+        <span id="mode" class="tag">Simulated · no live feed</span>
+      </div>
+      <div role="alert" id="error"></div>
+      <div class="grid">
+        <section class="panel map">
+          <div class="row">
+            <div><small id="train">Train RP 08</small><br /><b id="next">Next stop</b></div>
+            <small id="tick"></small>
+          </div>
+          <svg
+            viewBox="0 0 640 275"
+            aria-label="Illustrated station sequence and simulated train position"
+            role="img"
+          >
+            <defs>
+              <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+                <circle cx="5" cy="5" r=".9" fill="#9bd7c7" opacity=".24" />
+              </pattern>
+            </defs>
+            <rect width="640" height="275" fill="url(#dots)" />
+            <path
+              d="M0 145 Q76 120 92 179 T240 225 T385 230 T470 80 T640 47"
+              fill="none"
+              stroke="#255552"
+              stroke-width="29"
+              opacity=".72"
+            />
+            <g id="track"></g>
+          </svg>
+          <div class="times" id="result" aria-live="polite"></div>
+          <p id="alert"></p>
+          <div class="row rail" style="margin-top: 18px">
+            <button id="play">▶ Replay</button
+            ><input
+              aria-label="Replay trip"
+              id="time"
+              type="range"
+              min="0"
+              max="1000"
+              value="350"
+            /><output id="progress"></output>
+          </div>
+        </section>
+        <aside class="panel controls">
+          <h2>What if?</h2>
+          <label
+            >Train at origin<select style="width: 100%; margin-top: 6px" id="start">
+              <option value="480">08:00 · RP 08</option>
+              <option value="540">09:00 · RP 09</option>
+              <option value="1080">18:00 · RP 18</option>
+            </select></label
+          >
+          <label
+            ><span class="row">Starting delay <output id="delayVal"></output></span
+            ><input id="delay" type="range" min="0" max="30" value="6"
+          /></label>
+          <label
+            ><span class="row">Rain slowdown <output id="rainVal"></output></span
+            ><input id="rain" type="range" min="0" max="30" value="10"
+          /></label>
+          <label
+            ><span class="row">Extra dwell per stop <output id="dwellVal"></output></span
+            ><input id="dwell" type="range" min="0" max="90" step="5" value="20"
+          /></label>
+          <div class="hint" id="why"></div>
+        </aside>
+      </div>
+      <section class="panel table">
+        <div class="row">
+          <h2>Stop by stop</h2>
+          <button id="toggle">Passenger view</button>
+        </div>
+        <table>
+          <thead id="head"></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <details>
+          <summary>How the estimate works · import format</summary>
+          <p>
+            Schedule and observations are fictional. Each segment uses the mean of your recorded
+            durations, then adds the selected travel penalty and dwell at intermediate stops. The range
+            uses the fastest and slowest observed times per segment. It is a scenario envelope. Replay
+            follows the estimated times, with no tracking connection. The CSV takes the following header,
+            then one row per segment observation in minutes. Use every segment from 1 to 7. Import
+            replaces the example history for this tab.
+          </p>
+          <pre id="csv"></pre>
+        </details>
+      </section>
+    </main>
+    <footer>
+      RAILPULSE / Corridor lab
+      <span>Illustrative timetable and route schematic · IST · For portfolio use</span>
+    </footer>
+    <script id="engine">
+      const stops = [
+        'Thane',
+        'Airoli',
+        'Rabale',
+        'Ghansoli',
+        'Kopar Khairane',
+        'Turbhe',
+        'Nerul',
+        'Panvel',
+      ]
+      const plan = [9, 4, 4, 4, 8, 8, 18]
+      const observations = [
+        [9, 10, 8],
+        [4, 5, 5],
+        [4, 3, 5],
+        [4, 4, 4],
+        [8, 9, 10],
+        [8, 8, 7],
+        [18, 20, 17],
+      ]
+      function readRuns(csv) {
+        const [header, ...rows] = csv.trim().split(/\r?\n/)
+        if (header.trim() !== 'segment,minutes' || rows.length > 20000)
+          throw Error('Expected segment,minutes with up to 20,000 observations.')
+        const all = plan.map(() => [])
+        for (const line of rows) {
+          const parts = line.split(',').map(Number),
+            [i, n] = parts
+          if (
+            parts.length !== 2 ||
+            !Number.isInteger(i) ||
+            i < 1 ||
+            i > all.length ||
+            !Number.isFinite(n) ||
+            n <= 0 ||
+            n > 120
+          )
+            throw Error('Use segment 1–7 and durations above 0 and at most 120 minutes.')
+          all[i - 1].push(n)
+        }
+        if (all.some((x) => !x.length))
+          throw Error('Missing segment. Supply observations for segments 1–7.')
+        return all
+      }
+      function predict(runs, start, delay, rain, dwell) {
+        const out = [
+          {
+            stop: stops[0],
+            scheduled: start,
+            eta: start + delay,
+            early: start + delay,
+            late: start + delay,
+          },
+        ]
+        runs.forEach((r, i) => {
+          const prev = out[i],
+            factor = 1 + rain / 100,
+            extra = i ? dwell / 60 : 0
+          const mean = r.reduce((a, b) => a + b, 0) / r.length
+          out.push({
+            stop: stops[i + 1],
+            scheduled: prev.scheduled + plan[i],
+            eta: prev.eta + mean * factor + extra,
+            early: prev.early + Math.min(...r) * factor + extra,
+            late: prev.late + Math.max(...r) * factor + extra,
+          })
+        })
+        return out
+      }
+      function clock(m) {
+        const t = Math.round(m)
+        return (
+          String(Math.floor(t / 60) % 24).padStart(2, '0') +
+          ':' +
+          String(t % 60).padStart(2, '0') +
+          (t >= 1440 ? ' +' + Math.floor(t / 1440) + 'd' : '')
+        )
+      }
+      function position(rows, time) {
+        const i = rows.findIndex((s) => s.eta > time)
+        if (i < 0) return rows.length - 1
+        if (!i) return 0
+        return i - 1 + (time - rows[i - 1].eta) / (rows[i].eta - rows[i - 1].eta)
+      }
+    </script>
+    <script>
+      const el = (id) => document.getElementById(id),
+        val = (id) => Number(el(id).value)
+      const xy = [
+        [32, 71],
+        [127, 71],
+        [197, 134],
+        [276, 134],
+        [350, 204],
+        [445, 204],
+        [520, 130],
+        [606, 130],
+      ]
+      let runs = observations,
+        timer,
+        passenger = false,
+        rows = []
+      const delta = (m) => (Math.round(m) > 0 ? '+' : '') + Math.round(m) + ' min'
+      function render() {
+        const start = val('start'),
+          delay = val('delay'),
+          rain = val('rain'),
+          dwell = val('dwell')
+        rows = predict(runs, start, delay, rain, dwell)
+        const end = rows.at(-1),
+          now = rows[0].eta + ((end.eta - rows[0].eta) * val('time')) / 1000
+        const pos = position(rows, now),
+          k = Math.min(6, Math.floor(pos)),
+          f = pos - k
+        const [x, y] = xy[k].map((v, i) => v + (xy[k + 1][i] - v) * f)
+        const next = Math.min(7, k + 1)
+        el('delayVal').textContent = delay + ' min'
+        el('rainVal').textContent = rain + '%'
+        el('dwellVal').textContent = dwell + ' s'
+        el('tick').textContent = 'Replay · ' + clock(now)
+        el('train').textContent = el('start').selectedOptions[0].textContent
+        el('progress').textContent = Math.round(val('time') / 10) + '%'
+        el('next').textContent =
+          pos === 7 ? 'Arrived · Panvel' : 'Next · ' + stops[next] + ' at ' + clock(rows[next].eta)
+        el('track').innerHTML =
+          '<polyline fill="none" stroke="#648b85" stroke-width="8" points="' +
+          xy.join(' ') +
+          '"/><polyline fill="none" stroke="#ffe285" stroke-width="8" points="' +
+          xy
+            .slice(0, k + 1)
+            .concat([[x, y]])
+            .join(' ') +
+          '"/>' +
+          xy
+            .map(
+              ([cx, cy], i) =>
+                '<circle cx="' +
+                cx +
+                '" cy="' +
+                cy +
+                '" r="8" fill="' +
+                (i <= pos ? '#ffe285' : '#0e3b38') +
+                '" stroke="#fff" stroke-width="3"/><text x="' +
+                cx +
+                '" y="' +
+                (cy + (i % 2 ? -26 : 38)) +
+                '" font-size="15" fill="white" text-anchor="middle">' +
+                stops[i] +
+                '</text>',
+            )
+            .join('') +
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="16" fill="#ffe285" stroke="#0e3b38" stroke-width="3"/><path d="M' +
+          (x - 4) +
+          ' ' +
+          (y - 6) +
+          'l9 6 -9 6Z" fill="#0e3b38"/>'
+        el('result').innerHTML =
+          '<div><small>Panvel ETA</small><b>' +
+          clock(end.eta) +
+          '</b></div><div><small>vs timetable</small><b>' +
+          delta(end.eta - end.scheduled) +
+          '</b></div>'
+        el('alert').textContent =
+          (end.eta - end.scheduled >= 15 ? 'Delay watch · ' : 'Arrival range · ') +
+          clock(end.early) +
+          ' – ' +
+          clock(end.late)
+        const base = predict(runs, start, 0, 0, 0).at(-1)
+        el('why').textContent =
+          'History ' +
+          delta(base.eta - base.scheduled) +
+          ', starting delay ' +
+          delay +
+          ' min, slowdown ' +
+          (((base.eta - start) * rain) / 100).toFixed(1) +
+          ' min and extra dwell ' +
+          (dwell / 10).toFixed(1) +
+          ' min.'
+        el('head').innerHTML =
+          '<tr><th>Station</th><th>Plan</th><th>Estimate</th><th>Change</th>' +
+          (passenger ? '' : '<th>Range</th>') +
+          '</tr>'
+        el('rows').innerHTML = rows
+          .map((s, i) => ({ s, i }))
+          .filter(({ i }) => !passenger || i >= next)
+          .map(
+            ({ s, i }) =>
+              '<tr class="' +
+              (i === next ? 'next' : i < next ? 'muted' : '') +
+              '"><td>' +
+              s.stop +
+              '</td><td>' +
+              clock(s.scheduled) +
+              '</td><td>' +
+              clock(s.eta) +
+              '</td><td>' +
+              delta(s.eta - s.scheduled) +
+              '</td>' +
+              (passenger ? '' : '<td>' + clock(s.early) + ' – ' + clock(s.late) + '</td>') +
+              '</tr>',
+          )
+          .join('')
+      }
+      function pause() {
+        clearInterval(timer)
+        timer = null
+        el('play').textContent = '▶ Replay'
+      }
+      el('play').onclick = () => {
+        if (timer) return pause()
+        if (val('time') >= 1000) el('time').value = 0
+        el('play').textContent = 'Ⅱ Pause'
+        timer = setInterval(() => {
+          el('time').value = val('time') + 4
+          render()
+          if (val('time') >= 1000) pause()
+        }, 80)
+      }
+      for (const id of ['delay', 'rain', 'dwell', 'time', 'start']) el(id).oninput = render
+      el('sample').onclick = () => {
+        pause()
+        runs = observations
+        el('mode').textContent = 'Simulated · no live feed'
+        el('error').textContent = ''
+        el('upload').value = ''
+        for (const id of ['delay', 'rain', 'dwell', 'time']) el(id).value = el(id).defaultValue
+        el('start').selectedIndex = 0
+        render()
+      }
+      el('toggle').onclick = () => {
+        passenger = !passenger
+        el('toggle').textContent = passenger ? 'Control view' : 'Passenger view'
+        render()
+      }
+      el('upload').onchange = async (e) => {
+        try {
+          const file = e.target.files[0]
+          if (!file) return
+          if (file.size > 500000) throw Error('CSV must be below 500 KB.')
+          runs = readRuns(await file.text())
+          el('error').textContent = ''
+          el('mode').textContent = 'Imported history · simulated run'
+          render()
+        } catch (err) {
+          el('error').textContent = err.message + ' Previous data retained.'
+        }
+      }
+      el('csv').textContent =
+        'segment,minutes\n' + observations.flatMap((r, i) => r.map((n) => i + 1 + ',' + n)).join('\n')
+      el('export').onclick = () => {
+        const a = document.createElement('a')
+        a.download = 'railpulse-scenario.csv'
+        a.href = URL.createObjectURL(
+          new Blob(
+            [
+              'station,scheduled,estimated,earliest,latest,source\n' +
+                rows
+                  .map((s) =>
+                    [
+                      s.stop,
+                      clock(s.scheduled),
+                      clock(s.eta),
+                      clock(s.early),
+                      clock(s.late),
+                      el('mode').textContent,
+                    ].join(','),
+                  )
+                  .join('\n'),
+            ],
+            { type: 'text/csv' },
+          ),
+        )
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500)
+      }
+      render()
+    </script>
+  </body>
+</html>
